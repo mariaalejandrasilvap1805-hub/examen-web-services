@@ -1,13 +1,17 @@
 
+
 {
   "name": "examen-web-services",
   "version": "1.0.0",
-  "description": "Sistema de consulta de inventario comercial con MongoDB Atlas",
-  "main": "api/productos.js",
+  "description": "Consulta de productos MongoDB - UTS",
+  "main": "server.js",
   "scripts": {
-    "start": "node -e \"console.log('API preparada para Vercel')\""
+    "start": "node server.js"
   },
   "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
     "mongodb": "^6.17.0"
   }
 }
+
