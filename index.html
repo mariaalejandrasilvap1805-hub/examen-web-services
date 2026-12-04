@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Inventario Comercial | UTS</title>
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 30px 20px;
+    }
+
+    .container {
+      max-width: 1250px;
+      margin: auto;
+    }
+
+    header {
+      background: #172554;
+      color: white;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: #cbd5e1;
+    }
+
+    .panel {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
+
+    .info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .info h2 {
+      margin-bottom: 7px;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    #mensaje {
+      margin: 15px 0;
+      color: #475569;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 800px;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #eaf0ff;
+    }
+
+    th, td {
+      padding: 15px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    th {
+      color: #172554;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .total {
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 25px;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+
+    <header>
+
+      <h1>Inventario Comercial</h1>
+
+      <p>
+        Sistema de consulta de productos
+        conectado a MongoDB Atlas
+      </p>
+
+    </header>
+
+    <main class="panel">
+
+      <div class="info">
+
+        <div>
+
+          <h2>Productos registrados</h2>
+
+          <p>Base de datos: comercial_db</p>
+
+        </div>
+
+        <button onclick="cargarProductos()">
+          Actualizar productos
+        </button>
+
+      </div>
+
+      <p id="mensaje">
+        Cargando productos...
+      </p>
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Categoria</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Proveedor</th>
+            </tr>
+
+          </thead>
+
+          <tbody id="tablaProductos">
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </main>
+
+    <footer>
+
+      <p>
+        Institución Universitaria Tecnológica de Santander - UTS
+      </p>
+
+      <p>
+        Asignatura: Web Services
+      </p>
+
+      <p>
+        Desarrollado con HTML5, CSS3, JavaScript,
+        Node.js y MongoDB Atlas
+      </p>
+
+    </footer>
+
+  </div>
+
+  <script>
+
+    async function cargarProductos() {
+
+      const mensaje =
+        document.getElementById("mensaje");
+
+      const tabla =
+        document.getElementById("tablaProductos");
+
+      mensaje.textContent = "Consultando productos...";
+
+      tabla.replaceChildren();
+
+      try {
+
+        const respuesta =
+          await fetch("/api/productos");
+
+        if (!respuesta.ok) {
+          throw new Error("Error consultando el servidor");
+        }
+
+        const datos = await respuesta.json();
+
+        const productos = datos.productos;
+
+        productos.forEach(producto => {
+
+          const fila = document.createElement("tr");
+
+          const valores = [
+            producto._id,
+            producto.nombre,
+            producto.categoria,
+            producto.precio,
+            producto.stock,
+            producto.proveedor
+          ];
+
+          valores.forEach((valor, indice) => {
+
+            const celda =
+              document.createElement("td");
+
+            if (indice === 3) {
+
+              celda.textContent =
+                Number(valor).toLocaleString("es-CO", {
+                  style: "currency",
+                  currency: "COP",
+                  maximumFractionDigits: 2
+                });
+
+            } else {
+
+              celda.textContent = valor ?? "";
+
+            }
+
+            fila.appendChild(celda);
+
+          });
+
+          tabla.appendChild(fila);
+
+        });
+
+        mensaje.innerHTML =
+          `Total de productos encontrados:
+          <span class="total">${productos.length}</span>`;
+
+        if (productos.length === 0) {
+          mensaje.textContent =
+            "No se encontraron productos.";
+        }
+
+      } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+          "Error al cargar los productos. Verifica la conexion.";
+
+      }
+
+    }
+
+    // Ejecutar la consulta al abrir la pagina
+    cargarProductos();
+
+  </script>
+
+</body>
+
+</html>
